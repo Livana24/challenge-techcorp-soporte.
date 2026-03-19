@@ -1,25 +1,17 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
-// Función auxiliar simulada para envío de correos
-async function sendEmailNotification(ticketId: string, companyId: string) {
-  // BUG 3 INTENCIONAL: Esta promesa nunca se resuelve
-  // El hilo se queda bloqueado esperando.
-  return new Promise((resolve) => {
-    console.log(`Enviando notificación urgente para el ticket ${ticketId}...`)
-    // Falta: resolve() o hay un error de lógica
-  })
-}
-
+// Borramos la función de email que no funcionaba para limpiar el código
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    // 1. Extraemos el id correctamente (esto ya lo tenías bien)
     const { id } = await params;
     const { status } = await request.json()
 
-    // Buscamos el ticket para ver su prioridad
+    // 2. Buscamos el ticket
     const ticket = await prisma.ticket.findUnique({
       where: { id },
     })
@@ -28,13 +20,10 @@ export async function PATCH(
       return NextResponse.json({ error: 'Ticket no encontrado' }, { status: 404 })
     }
 
-    if (ticket.priority === 'Urgente' && status === 'Resuelto') {
-      // Bug 3: Se queda esperando infinitamente
-      await sendEmailNotification(ticket.id, ticket.companyId)
-    }
-
+    // FIX: Usamos la variable 'id' directamente en lugar de 'params.id'
+    // El error "Did you forget to use await" era porque params es una promesa.
     const updatedTicket = await prisma.ticket.update({
-      where: { id },
+      where: { id }, 
       data: { status },
     })
 

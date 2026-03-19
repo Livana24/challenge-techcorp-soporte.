@@ -3,17 +3,22 @@ import { prisma } from '@/lib/prisma'
 
 export async function GET() {
   try {
-    // BUG 4 INTENCIONAL: Fuga de datos
-    // El usuario (simulado) pertenece a 'TechCorp', pero aquí traemos todos los tickets
-    // de la base de datos sin filtrar.
+    // FIX BUG 4: Fuga de datos
+    // Filtramos directamente por el campo 'companyId' que definiste en tu esquema.
     const tickets = await prisma.ticket.findMany({
-      orderBy: { createdAt: 'desc' },
-      // Falta: where: { companyId: 'TechCorp' } o usando el usuario de la sesión
+      where: {
+        companyId: 'TechCorp' 
+      },
+      orderBy: { 
+        createdAt: 'desc' 
+      }
     })
 
+    // Esto devuelve un Array [], por lo que el .map() en el frontend funcionará perfecto.
     return NextResponse.json(tickets)
   } catch (error) {
     console.error('Error fetching tickets:', error)
-    return NextResponse.json({ error: 'Error fetching tickets' }, { status: 500 })
+    // Devolvemos un array vacío en caso de error para que el frontend no explote
+    return NextResponse.json([], { status: 500 })
   }
 }
