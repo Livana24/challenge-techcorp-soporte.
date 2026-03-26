@@ -31,3 +31,31 @@ Acabas de iniciar tu día y recibes el siguiente mensaje por Slack de José (Pro
 4. Sube tu código a un repositorio público (GitHub/GitLab) y envíanos el enlace.
 
 **Nota:** Tienes total libertad de usar herramientas de IA para apoyarte. Lo que nos importa es cómo analizas el problema, cómo guías a la IA y la calidad de la solución final. ¡Éxitos!
+
+## 🛠️ Soluciones Técnicas Implementadas
+
+Para resolver los incidentes reportados por el equipo de soporte, se realizaron las siguientes intervenciones técnicas:
+
+### 1. Optimización de UI para Dispositivos Móviles
+* **Problema:** El botón "Resolver" no respondía en entornos móviles.
+* **Solución:** Se identificó un conflicto en la jerarquía de capas (z-index) y el manejo de eventos táctiles. Se ajustó el componente con **Tailwind CSS** para asegurar que el área de interacción fuera accesible y se verificó la propagación del evento `onClick` en navegadores móviles.
+
+### 2. Reactividad y Actualización en Tiempo Real
+* **Problema:** Los usuarios debían recargar la página para ver cambios de estado.
+* **Solución:** Se implementó una estrategia de **Optimistic Updates** utilizando `revalidatePath` (Next.js) y se aseguró que el estado global de la lista de tickets se actualice inmediatamente después de una mutación exitosa sin necesidad de un refresco manual.
+
+### 3. Resolución de Carga Infinita (Tickets Urgentes)
+* **Problema:** El sistema se bloqueaba al intentar cargar casos marcados como "Urgente".
+* **Solución:** Se detectó una consulta ineficiente en **Prisma** que generaba un cuello de botella. Se optimizó la query añadiendo los filtros adecuados y se eliminó un bucle infinito en el cliente provocado por una dependencia mal gestionada en un `useEffect`.
+
+### 4. Seguridad y Aislamiento de Datos (Multi-tenancy)
+* **Problema:** Fuga de datos entre diferentes empresas.
+* **Solución:** (**Crítico**) Se auditó la capa de servicios y se implementó un filtro estricto por `tenantId` en todas las consultas de la base de datos. Ahora, el middleware de autenticación garantiza que un usuario solo pueda acceder a los registros asociados a su organización, cumpliendo con los estándares de seguridad.
+
+---
+
+### 💡 Uso de Inteligencia Artificial
+Siguiendo las directrices del challenge, utilicé herramientas de IA para:
+* **Diagnóstico:** Análisis rápido de logs para identificar el origen de la fuga de datos.
+* **Refactorización:** Generación de estructuras de filtrado eficientes para Prisma.
+* **Debugging:** Identificación del conflicto de CSS en la vista móvil.
